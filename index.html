@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دفتر مصروفاتي — سجّل مصروفك بصوتك بالمصري</title>
+<meta name="description" content="تطبيق مصري لتسجيل المصروفات بالكلام بالعامية: قول «دفعت ١٥٠ بنزين» ويتسجّل لوحده. بياناتك على موبايلك بس.">
+<meta property="og:title" content="دفتر مصروفاتي — قول مصروفك بالمصري ويتسجّل لوحده">
+<meta property="og:description" content="اعرف فلوسك بتروح فين. مجاني، ومن غير تسجيل حساب، وبياناتك على موبايلك بس.">
+<meta property="og:image" content="icon-512.png">
+<meta name="theme-color" content="#1E6A4C">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--a:#1E6A4C;--a2:#E8F2EC;--ink:#17201B;--mu:#5E6B63;--y:#F5C451}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.7}
+.hero{background:linear-gradient(160deg,#1E6A4C,#134a35);color:#fff;padding:48px 20px 56px;text-align:center}
+.hero h1{font-size:2rem;margin:0 0 8px;line-height:1.3}.hero p{font-size:1.1rem;opacity:.92;margin:0 auto 24px;max-width:520px}
+.say{display:inline-block;background:rgba(255,255,255,.12);border:1px dashed rgba(255,255,255,.5);border-radius:14px;padding:10px 16px;margin-bottom:24px;font-size:1.05rem}
+.btn{display:inline-block;background:var(--y);color:#2b1e00;font-weight:800;text-decoration:none;padding:14px 28px;border-radius:14px;font-size:1.1rem}
+.btn.g{background:var(--a);color:#fff}
+.sub{display:block;margin-top:10px;font-size:.88rem;opacity:.85}
+section{max-width:760px;margin:auto;padding:36px 20px}
+h2{font-size:1.4rem;margin:0 0 16px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.f{background:var(--a2);border-radius:16px;padding:16px}.f b{display:block;font-size:1.05rem;margin-bottom:4px}.f span{color:var(--mu);font-size:.95rem}
+.f i{font-style:normal;font-size:1.6rem}
+.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;padding:10px 46px 10px 0;position:relative}
+.steps li::before{content:counter(s);position:absolute;right:0;top:8px;width:32px;height:32px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:10px;border-bottom:1px solid #E2E8E4;text-align:center}th:first-child,td:first-child{text-align:right}
+.priv{background:#FFF8E6;border-radius:16px;padding:18px;text-align:center}
+.buy{background:var(--a2);border-radius:16px;padding:20px;text-align:center}
+.price{white-space:pre-line;font-size:1.15rem;line-height:1.7;font-weight:800;color:var(--a)}
+details{border-bottom:1px solid #E2E8E4;padding:10px 0}summary{font-weight:700;cursor:pointer}
+footer{text-align:center;color:var(--mu);font-size:.85rem;padding:24px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>📒 دفتر مصروفاتي</h1>
+  <p>قول مصروفك بالمصري… ويتسجّل لوحده. واعرف فلوسك بتروح فين من غير وجع دماغ.</p>
+  <div class="say">🎤 «دفعت ١٥٠ بنزين وعيش بعشرين»</div><br>
+  <a class="btn" href="app.html">افتح التطبيق مجانًا</a>
+  <span class="sub">جرّب الصوت ٣ أيام مجانًا · من غير تحميل من أي متجر · ومن غير تسجيل حساب</span>
+</header>
+
+<section>
+  <h2>ليه دفتر مصروفاتي؟</h2>
+  <div class="grid">
+    <div class="f"><i>🎤</i><b>بيفهم العامية</b><span>«كشف دكتور ٤٠٠ ودوا ميتين وخمسين» يطلعوا بندين، كل واحد في تصنيفه.</span></div>
+    <div class="f"><i>🔒</i><b>بياناتك ليك لوحدك</b><span>مصروفاتك متخزنة على موبايلك بس. مفيش حساب ولا سيرفر بتاعنا، ومحدش فينا يقدر يشوف مصروفك.</span></div>
+    <div class="f"><i>📅</i><b>الشهر من يوم القبض</b><span>لو بتقبض يوم ٢٥، الشهر عندك يبدأ يوم ٢٥.</span></div>
+    <div class="f"><i>📊</i><b>اعرف الفلوس راحت فين</b><span>أكل، مواصلات، فواتير، عيال… كل تصنيف وقد إيه من مصروفك.</span></div>
+    <div class="f"><i>📴</i><b>بيشتغل من غير نت</b><span>سجّل وإنت في أي حتة، ومن غير ما يستهلك باقتك.</span></div>
+    <div class="f"><i>💾</i><b>نسخة احتياطية</b><span>احفظ بياناتك في ملف ورجّعها على أي موبايل تاني.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>تبدأ إزاي؟</h2>
+  <ol class="steps">
+    <li>افتح <a href="app.html">التطبيق</a> من موبايلك.</li>
+    <li>ثبّته على الشاشة الرئيسية: <b>أندرويد</b> من قائمة كروم ⋮ ← «إضافة إلى الشاشة الرئيسية»، و<b>آيفون</b> من زرار المشاركة في سفاري ⬆️ ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li>دوس 🎤 وقول مصروفك (أو اكتبه)، راجعه، ودوس «احفظ».</li>
+  </ol>
+</section>
+
+<section>
+  <h2>مجاني ولا مدفوع؟</h2>
+  <table>
+    <tr><th></th><th>مجاني</th><th>الكامل ⭐</th></tr>
+    <tr><td>تسجيل بالكتابة بلا حدود</td><td>✅</td><td>✅</td></tr>
+    <tr><td>تسجيل بالصوت بالعامية 🎤</td><td>تجربة ٣ أيام</td><td>✅</td></tr>
+    <tr><td>تقرير التصنيفات وآخر ٦ شهور</td><td>✅</td><td>✅</td></tr>
+    <tr><td>نسخة احتياطية واسترجاع</td><td>✅</td><td>✅</td></tr>
+    <tr><td>ميزانية شهرية وتنبيه لما تقرب تخلصها</td><td>—</td><td>✅</td></tr>
+    <tr><td>المصروف حسب لمين (ليا / للبيت / للعيال)</td><td>—</td><td>✅</td></tr>
+    <tr><td>تذكير بالفواتير والأقساط والجمعيات</td><td>—</td><td>✅</td></tr>
+    <tr><td>تصدير الشهر لملف Excel</td><td>—</td><td>✅</td></tr>
+  </table>
+</section>
+
+<section id="buy">
+  <div class="buy">
+    <h2>اشترك في النسخة الكاملة</h2>
+    <div class="price" id="price"></div>
+    <p id="buyTxt"></p>
+    <a class="btn g" id="buyBtn" href="#" hidden>اطلب التفعيل على واتساب</a>
+  </div>
+</section>
+
+<section>
+  <div class="priv">
+    <h2>🔒 خصوصيتك</h2>
+    <p>مصروفاتك ودخلك وأسماءك كلها بتتخزن على موبايلك إنت بس، والتطبيق مش بيبعتها لأي مكان ومحدش فينا يقدر يوصلها. لما تستخدم التسجيل بالصوت، الموبايل نفسه بيحوّل كلامك لكتابة عن طريق خدمة الصوت بتاعته (جوجل على أندرويد وأبل على آيفون)، وده ممكن يعدّي على سيرفراتهم زي ما بيحصل في مايك الكيبورد بالظبط، وإحنا مش بنستلم ولا بنحفظ أي حاجة منه. ولو مش حابب كده استخدم الكتابة. لو مسحت بيانات المتصفح أو غيّرت الموبايل، رجّع مصروفاتك من النسخة الاحتياطية.</p>
+  </div>
+</section>
+
+<section>
+  <h2>أسئلة بتتكرر</h2>
+  <p style="text-align:center"><a href="help.html">كل الأسئلة والمشاكل وحلولها ←</a></p>
+  <details><summary>المايك مش ظاهر أو مش شغال؟</summary><p>الصوت بيعتمد على المتصفح. على أندرويد استخدم كروم. ولو مشتغلش، استخدم زرار المايك اللي في الكيبورد نفسه واتكلم، والتطبيق هيفهم الجملة عادي.</p></details>
+  <details><summary>لو غيّرت الموبايل بياناتي هتروح؟</summary><p>اعمل «نسخة احتياطية» من الإعدادات واحفظ الملف (على درايف مثلًا)، وعلى الموبايل الجديد اختار «استرجاع من نسخة».</p></details>
+  <details><summary>التصنيف طلع غلط؟</summary><p>غيّره قبل الحفظ، والتطبيق هيفتكر اختيارك المرة الجاية.</p></details>
+  <details><summary>محتاج إنترنت؟</summary><p>أول مرة بس عشان يفتح. بعد كده بيشتغل من غير نت، والصوت على بعض الموبايلات ممكن يحتاج نت.</p></details>
+</section>
+
+<footer><a href="help.html">مساعدة وشروط الاستخدام</a> · دفتر مصروفاتي · صُنع في مصر 🇪🇬</footer>
+
+<script>
+/* ===== بيانات البيع — بتتعدل هنا بس ===== */
+const SALE = { price: "سنة كاملة: ٨٠ جنيه بس بدل ١٥٠ (عرض الإطلاق لأول ١٠٠ مشترك)\nأو ٦ شهور: ٥٠ جنيه", whatsapp: "" }; // مثال: price: "٥٠ جنيه مرة واحدة", whatsapp: "2010XXXXXXXX"
+document.getElementById("price").textContent = SALE.price || "";
+if (SALE.whatsapp) {
+  const b = document.getElementById("buyBtn"); b.hidden = false;
+  b.href = "https://wa.me/" + SALE.whatsapp + "?text=" + encodeURIComponent("عايز أشترك في النسخة الكاملة من دفتر مصروفاتي" + (() => { try { const v = JSON.parse(localStorage.getItem("daftar.lic") || "{}").dev; const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), st = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; if (ios && !st) return "\n(عندي آيفون — هبعت رقم جهازي من الإعدادات جوه التطبيق بعد ما أثبّته)"; return v ? "\nرقم جهازي: " + v : ""; } catch (e) { return ""; } })());
+  document.getElementById("buyTxt").textContent = "ابعتلنا على واتساب، حوّل بفودافون كاش أو إنستاباي، وهيوصلك كود التفعيل على طول. على الآيفون: ثبّت التطبيق على الشاشة الرئيسية الأول، وابعت رقم جهازك من الإعدادات جوه التطبيق.";
+} else document.getElementById("buyTxt").textContent = "الاشتراك هيفتح قريب. استخدم النسخة المجانية دلوقتي، وكل بياناتك هتفضل معاك بعد الترقية.";
+</script>
+</body>
+</html>

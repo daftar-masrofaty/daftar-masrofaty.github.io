@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دفتر مصروفاتي</title>
+<meta name="theme-color" content="#1E6A4C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مصروفاتي">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">📒 دفتر مصروفاتي <span id="proBadge" class="badge" hidden>بريميوم</span></div>
+  <div class="month"><button id="mPrev" aria-label="الشهر اللي فات">›</button><span id="mLabel"></span><button id="mNext" aria-label="الشهر الجاي">‹</button></div>
+</header>
+<div id="iosBar" class="iosbar" hidden><span>📲 <b>على الآيفون ثبّت التطبيق الأول:</b> زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتحه من الأيقونة واستخدمه من هناك على طول. بياناتك ورقم جهازك والاشتراك بيتحفظوا جوه الأيقونة، مش في سفاري.</span><button id="iosBarX" aria-label="اقفل">✕</button></div>
+
+<main>
+<!-- الرئيسية -->
+<section id="v-home" class="view on">
+  <div class="cards">
+    <div class="card in"><small>الدخل</small><b id="sIn">٠</b></div>
+    <div class="card out"><small>المصروف</small><b id="sOut">٠</b></div>
+    <div class="card left"><small>الباقي</small><b id="sLeft">٠</b></div>
+  </div>
+  <div id="budgetBar" class="budget" hidden><div class="bar"><i id="budgetFill"></i></div><small id="budgetTxt"></small></div>
+
+  <div class="entry">
+    <div class="row">
+      <select id="who" aria-label="لمين"></select>
+      <input id="date" type="date" aria-label="التاريخ">
+    </div>
+    <div class="say">
+      <textarea id="txt" rows="2" placeholder="قول أو اكتب: دفعت ١٥٠ بنزين وعيش بعشرين"></textarea>
+      <button id="mic" class="mic" aria-label="سجّل بصوتك">🎤</button>
+    </div>
+    <div id="micBar" class="micbar" hidden><span>🎙️ اتكلم براحتك… ولما تخلص دوس 🎤 تاني أو «خلصت»</span><button id="micDone" type="button">خلصت ✔</button></div>
+    <small id="trialHint" class="hint"></small>
+    <button id="parseBtn" class="primary">سجّل</button>
+    <div id="preview"></div>
+  </div>
+
+  <div id="bills"></div>
+  <h3>آخر حاجات اتسجلت</h3>
+  <ul id="recent" class="list"></ul>
+</section>
+
+<!-- السجل -->
+<section id="v-log" class="view">
+  <input id="search" type="search" placeholder="دوّر في الشهر ده…">
+  <div id="log"></div>
+</section>
+
+<!-- التقارير -->
+<section id="v-rep" class="view">
+  <h3>المصروف حسب التصنيف</h3>
+  <div id="repCat"></div>
+  <h3>المصروف حسب لمين <span class="lock">🔒</span></h3>
+  <div id="repWho"></div>
+  <h3>آخر ٦ شهور</h3>
+  <div id="repMonths"></div>
+</section>
+
+<!-- الإعدادات -->
+<section id="v-set" class="view">
+  <div class="box">
+    <h3>بداية الشهر</h3>
+    <p class="hint">لو بتقبض يوم ٢٥ مثلًا، خلي الشهر يبدأ يوم ٢٥.</p>
+    <label>الشهر يبدأ يوم <input id="startDay" type="number" min="1" max="28" inputmode="numeric"></label>
+  </div>
+  <div class="box">
+    <h3>لمين؟</h3>
+    <p class="hint">مفصولين بفاصلة: ليا، للبيت، للعيال، لمراتي…</p>
+    <input id="people" type="text">
+  </div>
+  <div class="box">
+    <h3>الميزانية الشهرية <span class="lock">🔒</span></h3>
+    <label>أقصى مصروف في الشهر <input id="budget" type="number" inputmode="numeric" min="0"></label>
+  </div>
+  <div class="box">
+    <h3>فواتير وأقساط ثابتة <span class="lock">🔒</span></h3>
+    <p class="hint">بتظهرلك في الرئيسية قبل ميعادها بـ ٣ أيام.</p>
+    <div id="billList"></div>
+    <div class="row"><input id="bName" placeholder="الاسم (قسط، جمعية، نت…)"><input id="bAmt" type="number" inputmode="numeric" placeholder="المبلغ"><input id="bDay" type="number" min="1" max="31" inputmode="numeric" placeholder="يوم"></div>
+    <button id="bAdd">أضف</button>
+  </div>
+  <div class="box">
+    <h3>بياناتك</h3>
+    <p class="hint">كل بياناتك متخزنة على موبايلك بس، ومحدش يقدر يشوفها — ولا حتى إحنا. اعمل نسخة احتياطية كل شهر.</p>
+    <button id="backup">نسخة احتياطية (حفظ ملف)</button>
+    <label class="filebtn">استرجاع من نسخة <input id="restore" type="file" accept=".json,application/json" hidden></label>
+    <button id="csv">تصدير Excel <span class="lock">🔒</span></button>
+    <button id="wipe" class="danger">مسح كل البيانات</button>
+  </div>
+  <div class="box" id="proBox">
+    <h3>النسخة الكاملة (بريميوم)</h3>
+    <div id="proState"></div>
+    <ul class="feat">
+      <li>التسجيل بالصوت بالعامية 🎤</li>
+      <li>ميزانية شهرية وتنبيه لما تقرب تخلصها</li>
+      <li>تقرير المصروف حسب لمين (ليا / للبيت / للعيال…)</li>
+      <li>تذكير بالفواتير والأقساط والجمعيات</li>
+      <li>تصدير الشهر لملف Excel</li>
+    </ul>
+    <p class="hint">الاشتراك: <b>سنة</b> أو <b>٦ شهور</b> — <a href="index.html#buy">الأسعار وطريقة الدفع</a>. بعد الدفع هيوصلك كود تفعيل: انسخه والصقه في خانة «كود التفعيل» تحت ← «فعّل».</p>
+    <div id="devRow" class="devrow"><p class="hint">رقم جهازك: <b id="devId" dir="ltr"></b> — ابعته مع طلب الاشتراك، لأن كود التفعيل بيتعمل للموبايل ده بس.</p><button id="devCopy" type="button">📋 انسخ الرقم</button></div>
+    <p id="devIos" class="hint warnbox" hidden>📲 إنت فاتح من سفاري. على الآيفون لازم تثبّت التطبيق على الشاشة الرئيسية الأول (زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»)، وتفتحه من الأيقونة، ورقم جهازك هيظهرلك هناك. الكود اللي هيتعمل برقم سفاري مش هيشتغل جوه الأيقونة.</p>
+    <label for="actCode"><b>كود التفعيل</b></label>
+    <textarea id="actCode" rows="2" placeholder="الصق هنا الكود أو اللينك اللي وصلك على واتساب"></textarea>
+    <div class="row"><button id="actPaste" type="button">📋 الصق من الحافظة</button><button id="actBtn" class="primary">فعّل</button></div>
+  </div>
+  <div class="box warnbox" id="codeBox" hidden>
+    <h3>وصلك كود التفعيل ✔</h3>
+    <p class="hint">اللينك اتفتح في المتصفح، والكود ده متعمل للتطبيق اللي على الشاشة الرئيسية. انسخ الكود، وافتح التطبيق من الأيقونة ← الإعدادات ← الصقه في خانة «كود التفعيل» ← «فعّل».</p>
+    <textarea id="codeBoxTxt" rows="3" dir="ltr" readonly></textarea>
+    <button id="codeCopy" type="button" class="primary">📋 انسخ الكود</button>
+  </div>
+  <div class="box">
+    <h3>ثبّته على الشاشة الرئيسية</h3>
+    <p class="hint"><b>أندرويد (كروم):</b> القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية».<br><b>آيفون (سفاري):</b> زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»، وبعد كده استخدمه من الأيقونة بس (سفاري ليه بيانات لوحده).</p>
+  </div>
+  <div class="box">
+    <h3>مساعدة</h3>
+    <p class="hint">مشكلة في المايك؟ بياناتك راحت؟ إزاي تجدد؟ — <a href="help.html">صفحة المساعدة والشروط</a></p>
+  </div>
+  <p class="ver">نسخة ١٫٧</p>
+</section>
+</main>
+
+<nav class="tabs">
+  <button data-v="home" class="on">🏠<span>الرئيسية</span></button>
+  <button data-v="log">📋<span>السجل</span></button>
+  <button data-v="rep">📊<span>التقارير</span></button>
+  <button data-v="set">⚙️<span>الإعدادات</span></button>
+</nav>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
