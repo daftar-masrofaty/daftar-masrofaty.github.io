@@ -283,46 +283,30 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   // جلسة استماع واحدة بتفضل شغالة لحد ما المستخدم يدوس 🎤 تاني (أو «خلصت ✔»)
   // بنستخدم جلسات قصيرة (continuous=false) ونعيد تشغيلها لوحدنا عشان نتفادى تكرار الكلام في كروم أندرويد
-  let rec = null, listening = false, wantStop = false, finalTxt = "", base = "", capT = null, restarts = 0, lastSess = "", waitT = null;
-  const MAX_MS = 3 * 60 * 1000, FINAL_WAIT_MS = 1200;
+  let rec = null, listening = false, wantStop = false, finalTxt = "", base = "", capT = null, restarts = 0;
+  const MAX_MS = 3 * 60 * 1000;
   const micUI = on => {
     $("#mic").classList.toggle("rec", on);
     $("#micBar").hidden = !on;
     $("#parseBtn").hidden = on;
   };
   const joinTxt = (...p) => p.map(x => (x || "").trim()).filter(Boolean).join(" ");
-  // نضيف كلام الجلسة للي اتقال قبل كده من غير تكرار (لو الموبايل رجّع نفس الكلام تاني)
-  function addSess(t) {
-    t = (t || "").trim(); if (!t) return;
-    if (lastSess && t === lastSess) return;
-    if (lastSess && t.startsWith(lastSess + " ")) t = t.slice(lastSess.length).trim();
-    finalTxt = joinTxt(finalTxt, t); lastSess = (t === "" ? lastSess : t);
-  }
   function finishVoice() {
-    if (!listening) return;
-    listening = false; wantStop = true; clearTimeout(capT); capT = null; clearTimeout(waitT); waitT = null; rec = null; micUI(false);
+    listening = false; wantStop = true; clearTimeout(capT); capT = null; rec = null; micUI(false);
     if ($("#txt").value.trim()) doParse();
   }
   function startSession() {
     const r = new SR(); rec = r;
     r.lang = "ar-EG"; r.interimResults = true; r.continuous = false;
-    // كل مقطع: أحسن تخمين اتعرض له. النهائي دايمًا بيكسب، والمؤقت مبيتبدلش بتخمين أقصر
-    const segs = []; let closed = false;
-    // لو مقطع بيكرر اللي قبله كله (بيحصل في الآيفون) ناخد الأطول بس
-    const sessText = () => { const ts = segs.map(x => x && x.t).filter(Boolean); return ts.filter((t, i) => !(t.length >= 2 && ts[i + 1] && ts[i + 1].startsWith(t))).join(" "); };
-    const close = () => {
-      if (closed) return; closed = true;
-      addSess(sessText());
-      $("#txt").value = joinTxt(base, finalTxt);
-    };
-    r._close = close;
+    let sessFinal = "", sessInterim = "";
     r.onresult = ev => {
+      let fin = "", interim = "";
       for (let i = 0; i < ev.results.length; i++) {
-        const t = (ev.results[i][0].transcript || "").trim(), fin = !!ev.results[i].isFinal, prev = segs[i];
-        if (fin) { if (t || !prev) segs[i] = { t, fin: true }; }
-        else if (!prev || (!prev.fin && t.length >= prev.t.length)) segs[i] = { t, fin: false };
+        const t = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) fin += " " + t; else interim += " " + t;
       }
-      $("#txt").value = joinTxt(base, finalTxt, sessText());
+      sessFinal = fin.trim(); sessInterim = interim.trim();
+      $("#txt").value = joinTxt(base, finalTxt, sessFinal, interim);
     };
     r.onerror = ev => {
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { wantStop = true; toast("لازم تسمح للمايك من إعدادات المتصفح"); }
@@ -331,10 +315,10 @@
       else { wantStop = true; toast("حصلت مشكلة في الصوت، جرّب تاني"); }
     };
     r.onend = () => {
-      r._ended = true;
       if (rec !== r) return;
-      // الجلسة خلصت: ناخد أحسن كلام وصلنا (نهائي، وإلا أطول تخمين) — آيفون أحيانًا بيقفل من غير نتيجة نهائية
-      close();
+      // آيفون أحيانًا بيقفل الجلسة من غير ما يعلّم الكلام إنه نهائي — منضيّعش اللي اتقال
+      finalTxt = joinTxt(finalTxt, sessFinal || sessInterim);
+      $("#txt").value = joinTxt(base, finalTxt);
       if (wantStop || !listening) { finishVoice(); return; }
       setTimeout(() => {
         if (!listening || wantStop) { finishVoice(); return; }
@@ -344,21 +328,15 @@
     r.start();
   }
   function stopVoice() {
-    if (wantStop && waitT) return;
     wantStop = true;
-    const r = rec;
-    if (!r || r._ended) { finishVoice(); return; }
-    // نستنى النتيجة النهائية لحد ١٫٢ ثانية قبل ما نحلل الكلام
-    $("#micBar span").textContent = "⏳ لحظة… بكمّل آخر كلمة";
-    waitT = setTimeout(() => { if (rec === r) { r._close && r._close(); rec = null; try { r.abort(); } catch (e) {} finishVoice(); } }, FINAL_WAIT_MS);
-    try { r.stop(); } catch (e) { r._close && r._close(); finishVoice(); }
+    if (rec) { try { rec.stop(); } catch (e) { finishVoice(); } }
+    else finishVoice();
   }
   $("#mic").onclick = () => {
     if (listening) { stopVoice(); return; }
     if (!voiceOK()) { toast("خلصت تجربة الصوت المجانية — اشترك عشان تكمّل بالصوت 🎤"); go("set"); $("#proBox").scrollIntoView({ behavior: "smooth" }); return; }
     if (!SR) { toast("المتصفح ده مش بيدعم الصوت — استخدم مايك الكيبورد 🎤"); $("#txt").focus(); return; }
-    base = $("#txt").value.trim(); finalTxt = ""; lastSess = ""; clearTimeout(waitT); waitT = null;
-    $("#micBar span").textContent = "🎙️ اتكلم براحتك… ولما تخلص دوس 🎤 تاني أو «خلصت»"; wantStop = false; restarts = 0;
+    base = $("#txt").value.trim(); finalTxt = ""; wantStop = false; restarts = 0;
     try { startSession(); listening = true; micUI(true); }
     catch (e) { toast("جرّب تاني"); return; }
     capT = setTimeout(() => { if (listening) { toast("وقفت التسجيل بعد ٣ دقايق — راجع البنود"); stopVoice(); } }, MAX_MS);

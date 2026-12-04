@@ -1,4 +1,4 @@
-/* فهم الجملة بالعامية المصرية — كله على الجهاز، من غير إنترنت ومن غير ذكاء اصطناعي (نسخة ١٫٨) */
+/* فهم الجملة بالعامية المصرية — كله على الجهاز، من غير إنترنت ومن غير ذكاء اصطناعي (نسخة ١٫٩) */
 (function (root) {
   // تنضيف الكتابة على مرحلتين:
   // ١) حاجات بتغيّر طول الكلام (مشتركة): أشكال العرض زي «ﻻ» المدمجة، العلامات الخفية، التشكيل والتطويل، رموز العملة
@@ -64,6 +64,18 @@
   const THOUS = { "الف": 1, "الاف": 1, "تلاف": 1, "لاف": 1, "الفين": 2, "الفات": 1, "تلاتلاف": 3, "تلتلاف": 3, "اربعتلاف": 4, "اربعلاف": 4,
     "خمستلاف": 5, "خمسلاف": 5, "ستلاف": 6, "ستتلاف": 6, "سبعتلاف": 7, "سبعلاف": 7, "تمنتلاف": 8, "تمانتلاف": 8, "تسعتلاف": 9, "تسعلاف": 9, "عشرتلاف": 10 };
   const MILL = { "مليون": 1, "ملايين": 1, "مليونين": 2 };
+  // نسخة ١٫٩: أشكال زيادة للأرقام — عامية وفصحى وزي ما التعرف على الصوت بيكتبها
+  Object.assign(UNITS, { "احد": 1, "احدي": 1, "اثنان": 2, "اتنان": 2, "اثنتان": 2, "اثنتين": 2, "اثنا": 2, "اثني": 2, "اثنتا": 2, "اثنتي": 2, "اتنا": 2,
+    "ثلاثة": 3, "ثمانية": 8, "ثماني": 8, "ثمان": 8, "تماني": 8, "تمانيا": 8 });
+  Object.assign(TEENS, { "عشرة": 10, "حدشر": 11, "احدشر": 11, "اتناشار": 12, "اثناشر": 12, "تلاتاشر": 13, "تلاتشر": 13, "تلتشر": 13, "ثلاثتاشر": 13, "تلاطاشر": 13,
+    "اربعتاشار": 14, "ارباعتاشر": 14, "خمستاشار": 15, "خمسطعشر": 15, "خمستعشر": 15, "ستاشار": 16, "سبعتشر": 17, "تمانتاشر": 18, "تمنتشر": 18, "طمنتاشر": 18, "تمانطاشر": 18, "تسعتشر": 19 });
+  Object.assign(TENS, { "عشرون": 20, "تلاتون": 30, "ثلاثون": 30, "اربعون": 40, "خمسون": 50, "ستون": 60, "سبعون": 70, "ثمانون": 80, "تمانون": 80, "تسعون": 90 });
+  { const st = { "تلت": 3, "تلات": 3, "ثلاث": 3, "ثلث": 3, "ربع": 4, "اربع": 4, "خمس": 5, "ست": 6, "سبع": 7, "تمن": 8, "تمان": 8, "ثمان": 8, "ثمن": 8, "تسع": 9 };
+    for (const k in st) for (const m of ["ميه", "مايه", "مائه", "مئه", "ميت"]) HUNDREDS[k + m] = st[k] * 100;
+    Object.assign(HUNDREDS, { "مائتين": 200, "مائتان": 200, "مئتان": 200, "ميتين": 200 }); }
+  Object.assign(THOUS, { "الفان": 2, "الفا": 1 });
+  // المفاتيح لازم تبقى بنفس التوحيد اللي بيحصل للكلام (ة←ه، ئ←ي، أ←ا) عشان «مائة» و«ثلاثمائة» يتقروا
+  for (const D of [UNITS, TEENS, TENS, HUNDREDS, THOUS, MILL]) for (const k of Object.keys(D)) { const f = Array.from(k).map(foldCh).join(""); if (f !== k && !(f in D)) D[f] = D[k]; }
   const CURRENCY = new Set(["مصري", "egp", "جنيه", "جنية", "ج", "جم", "جنيهات", "جنيها", "جنيهم", "ليره", "ليرات", "بس", "لا غير"]);
 
   function numWord(w, next) {
@@ -91,12 +103,30 @@
 
   /* يقرا رقم مكتوب بالكلام أو بالأرقام بداية من i — يرجع القيمة وفين خلص */
   function readNumber(words, i) {
-    let total = 0, grp = 0, any = false, j = i, hasH = false, hasU = false, hasT = false, digit = false;
+    let total = 0, grp = 0, any = false, j = i, hasH = false, hasU = false, hasT = false, digit = false, hPriced = false;
+    let waAt = -1;
     while (j < words.length) {
+      // «خمسة و عشرين»: «و» لوحدها بين رقمين
+      if (any && words[j] === "و" && j + 1 < words.length && numWord(words[j + 1], words[j + 2])) { waAt = j; j++; continue; }
       const w = words[j], n = numWord(w, words[j + 1]);
-      if (!n) break;
-      const withWa = /^و/.test(w);
-      if (n.kind === "pound") { if (any) break; total = n.v; any = true; j++; break; }
+      const wa1 = waAt === j - 1; waAt = -1;
+      const back = () => { if (wa1) j--; };
+      if (!n) { back(); break; }
+      const withWa = wa1 || /^و/.test(w);
+      // «بـ» قبل الرقم = سعر جديد، مش تكملة للي قبله
+      if (any && /^(ب|وب)./.test(w) && !/^(ب|وب)?(\d|$)/.test(w) && n.kind !== "half" && n.kind !== "quarter") { back(); break; }
+      const isTen = n.kind === "teen" && n.v === 10 && /^(و)?(عشر|عشره)$/.test(w);
+      // «خمسة عشر» / «خمسة وعشر» / «مائة وخمسة عشر» = آحاد + عشرة
+      if (any && isTen && hasU && !hasT && !digit && grp % 100 < 10) { grp += 10; hasT = true; j++; continue; }
+      // «5 10» ورا بعض = ١٥
+      if (any && digit && !withWa && n.kind === "d" && n.v === 10 && /^\d+$/.test(w) && Number.isInteger(grp) && grp >= 1 && grp <= 9 && total === 0) { grp += 10; j++; break; }
+      // «خمسة عشرين» من غير واو = ٢٥
+      if (any && !withWa && !digit && n.kind === "ten" && hasU && !hasT && grp % 100 < 10 && grp % 100 > 0) { grp += n.v; hasT = true; j++; continue; }
+      // «بمية خمسين» / «ميتين خمسين» من غير واو = ١٥٠ / ٢٥٠
+      if (any && !withWa && !digit && hasH && !hasU && !hasT && grp % 100 === 0 && (n.kind === "ten" || n.kind === "teen" || n.kind === "u") && hPriced) {
+        grp += n.v; if (n.kind === "u") hasU = true; else hasT = true; j++; continue;
+      }
+      if (n.kind === "pound") { if (any) { back(); break; } total = n.v; any = true; j++; break; }
       if (n.kind === "half" || n.kind === "quarter") {
         if (!any) break;
         const add = n.kind === "half" ? 0.5 : 0.25;
@@ -104,22 +134,22 @@
         any = true; j++; break;
       }
       if (any) {
-        if ((digit || n.kind === "d") && !(digit && (n.kind === "t" || n.kind === "m"))) break;           // «150 20» = مبلغين
+        if ((digit || n.kind === "d") && !(digit && (n.kind === "t" || n.kind === "m"))) { back(); break; }           // «150 20» = مبلغين
         if (n.kind === "t" || n.kind === "m") { /* «خمسة آلاف» من غير واو */ }
         else if (!withWa) {
           // من غير «و»: ينفع بس «خمس ميه» أو «تلات تلاف»
-          if (!(n.kind === "h" && n.v === 100 && grp > 0 && grp < 10 && !hasH)) break;
+          if (!(n.kind === "h" && n.v === 100 && grp > 0 && grp < 10 && !hasH)) { back(); break; }
         } else {
-          if (n.kind === "u" && (hasU || hasT)) break;
-          if ((n.kind === "ten" || n.kind === "teen") && hasT) break;
-          if (n.kind === "teen" && hasU) break;
-          if (n.kind === "h" && (hasH || hasU || hasT)) break;
+          if (n.kind === "u" && (hasU || hasT)) { back(); break; }
+          if ((n.kind === "ten" || n.kind === "teen") && hasT) { back(); break; }
+          if (n.kind === "teen" && hasU) { back(); break; }
+          if (n.kind === "h" && (hasH || hasU || hasT)) { back(); break; }
         }
       }
       if (n.kind === "d") { grp = n.v; digit = true; any = true; j++; continue; }
       if (n.kind === "u") { grp += n.v; hasU = true; }
       else if (n.kind === "teen" || n.kind === "ten") { grp += n.v; hasT = true; }
-      else if (n.kind === "h") { if (grp > 0 && grp < 10 && !hasH && n.v === 100) grp *= 100; else grp += n.v; hasH = true; hasU = false; hasT = false; }
+      else if (n.kind === "h") { hPriced = /^(ب|وب)/.test(w) || !/^(و)?(ميه|مايه)$/.test(w); if (grp > 0 && grp < 10 && !hasH && n.v === 100) grp *= 100; else grp += n.v; hasH = true; hasU = false; hasT = false; }
       else if (n.kind === "t") { const m = (n.v > 1 || grp === 0) ? (grp || 1) * n.v : grp; total += (grp && n.v > 1 ? grp * n.v : (grp || n.v)) * 1000; if (false) total += m; grp = 0; hasH = hasU = hasT = false; }
       else if (n.kind === "m") { total += (grp || 1) * n.v * 1e6; grp = 0; hasH = hasU = hasT = false; }
       any = true; j++;
@@ -128,7 +158,7 @@
     let v = total + grp;
     // «خمسة جنيه ونص»
     while (j < words.length && CURRENCY.has(words[j].replace(/^و/, ""))) j++;
-    if (j < words.length && /^و(نص|ربع)$/.test(words[j]) && v < 100 && v === Math.floor(v)) { v += words[j] === "ونص" ? 0.5 : 0.25; j++; while (j < words.length && CURRENCY.has(words[j])) j++; }
+    if (j < words.length && /^و(نص|نصف|ربع)$/.test(words[j]) && v < 100 && v === Math.floor(v)) { v += words[j] === "وربع" ? 0.25 : 0.5; j++; while (j < words.length && CURRENCY.has(words[j])) j++; }
     if (j + 1 < words.length && words[j] === "الا" && words[j + 1] === "ربع" && v >= 1) { v -= 0.25; j += 2; }
     return { v, end: j };
   }
