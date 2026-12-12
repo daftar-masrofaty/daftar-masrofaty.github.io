@@ -529,13 +529,16 @@
     for (let k = 0; k < n - 1; k++) gaps.push([amts[k].e, amts[k + 1].s]);
     const lead0 = [0, amts[0].s], tail = [amts[n - 1].e, words.length];
     const content = (a, b) => words.slice(a, b).filter(isContent);
+    const  amtFirst  =  !content(lead0[0],  lead0[1]).length  &&  content(tail[0],  tail[1]).length  >  0;
     function itemScore(k, L, T) {
       const cl = content(L[0], L[1]), ct = content(T[0], T[1]);
       let s = 0;
       if (!cl.length && !ct.length) s -= 10;
       if (cl.length && ct.length) s -= 4;
-      if (amts[k].priced && ct.length && !cl.length) s -= 3;
-      if (amts[k].priced && cl.length) s += 1;
+      if (!amtFirst  &&  amts[k].priced && ct.length && !cl.length) s -= 3;
+      if (!amtFirst  &&  amts[k].priced && cl.length) s += 1;
+      if  (amtFirst  &&  ct.length  &&  !cl.length)  s  +=  1;
+      if  (amtFirst  &&  cl.length  &&  !ct.length)  s  -=  3;
       // كلمات معروفة متجمعة في نفس البند
       const kn = cl.concat(ct).filter(known).length; s += 0.3 * kn;
       // كذا صنف في بند واحد من غير «و» = غالبًا بندين اتلزقوا
