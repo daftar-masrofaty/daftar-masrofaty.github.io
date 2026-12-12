@@ -108,12 +108,12 @@ footer{text-align:center;color:var(--mu);font-size:.85rem;padding:24px}
 
 <script>
 /* ===== بيانات البيع — بتتعدل هنا بس ===== */
-const SALE = { price: "سنة كاملة: ٨٠ جنيه بس بدل ١٥٠ (عرض الإطلاق لأول ١٠٠ مشترك)\nأو ٦ شهور: ٥٠ جنيه", whatsapp: "" }; // مثال: price: "٥٠ جنيه مرة واحدة", whatsapp: "2010XXXXXXXX"
+const SALE = { price: "سنة كاملة: ٨٠ جنيه بس بدل ١٥٠ (عرض الإطلاق لأول ١٠٠ مشترك)\nأو ٦ شهور: ٥٠ جنيه", whatsapp: "201119279742" }; // مثال: price: "٥٠ جنيه مرة واحدة", whatsapp: "2010XXXXXXXX"
 document.getElementById("price").textContent = SALE.price || "";
 if (SALE.whatsapp) {
   const b = document.getElementById("buyBtn"); b.hidden = false;
   b.href = "https://wa.me/" + SALE.whatsapp + "?text=" + encodeURIComponent("عايز أشترك في النسخة الكاملة من دفتر مصروفاتي" + (() => { try { const v = JSON.parse(localStorage.getItem("daftar.lic") || "{}").dev; const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), st = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; if (ios && !st) return "\n(عندي آيفون — هبعت رقم جهازي من الإعدادات جوه التطبيق بعد ما أثبّته)"; return v ? "\nرقم جهازي: " + v : ""; } catch (e) { return ""; } })());
-  document.getElementById("buyTxt").textContent = "ابعتلنا على واتساب، حوّل بفودافون كاش أو إنستاباي، وهيوصلك كود التفعيل على طول. على الآيفون: ثبّت التطبيق على الشاشة الرئيسية الأول، وابعت رقم جهازك من الإعدادات جوه التطبيق.";
+document.getElementById("buyTxt").textContent = "ابعتلنا على واتساب، حوّل بإنستاباي، وهيوصلك كود التفعيل على طول. على الآيفون: ثبّت التطبيق على الشاشة الرئيسية الأول، وابعت رقم جهازك من الإعدادات جوه التطبيق.";
 } else document.getElementById("buyTxt").textContent = "الاشتراك هيفتح قريب. استخدم النسخة المجانية دلوقتي، وكل بياناتك هتفضل معاك بعد الترقية.";
 </script>
 </body>
