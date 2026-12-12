@@ -95,7 +95,8 @@
     const info = await verify(code);
     if (!info) { if (!silent) toast("الكود مش صحيح — اتأكد إنك نسخته كامل"); return false; }
     const clean = cleanCode(code), sig = clean.split(".")[1];
-    if (info.dev && info.dev !== lic.dev) { if (!silent && !STANDALONE) { showCodeBox(clean); return false; } if (!silent) toast("الكود ده متعمل لموبايل تاني — ابعت رقم جهازك اللي في الإعدادات واطلب كود جديد"); return false; }
+  if (!info.dev) { if (!silent) toast("الكود ده مش صالح"); return false; }
+   if (info.dev !== lic.dev) { if (!silent && !STANDALONE) { showCodeBox(clean); return false; } if (!silent) toast("الكود ده متعمل لموبايل تاني — ابعت رقم جهازك اللي في الإعدادات واطلب كود جديد"); return false; }
     if (lic.used.includes(sig)) { if (!silent) toast("الكود ده اتستخدم قبل كده على الموبايل ده"); return false; }
     const days = Math.min(400, Math.max(1, parseInt(info.d) || 365));
     const [y, m, d] = String(info.i || today()).split("-").map(Number);
@@ -113,7 +114,7 @@
     let ok = false;
     try {
       const info = db.pro.code ? await verify(db.pro.code) : null;
-      if (info && (!info.dev || info.dev === lic.dev)) {
+     if(info&&info.dev===lic.dev){
         const [y, m, d] = String(info.i || "").split("-").map(Number);
         const days = Math.min(400, Math.max(1, parseInt(info.d) || 365));
         const maxExp = new Date(y, m - 1, d).getTime() + (30 + days + 400) * 864e5;
