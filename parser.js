@@ -115,7 +115,7 @@
       const withWa = wa1 || /^و/.test(w);
       // «بـ» قبل الرقم = سعر جديد، مش تكملة للي قبله
       if (any && /^(ب|وب)./.test(w) && !/^(ب|وب)?(\d|$)/.test(w) && n.kind !== "half" && n.kind !== "quarter") { back(); break; }
-      const isTen = n.kind === "teen" && n.v === 10 && /^(و)?(عشر|عشره)$/.test(w);
+      const isTen = n.v === 10 && (/^(و)?(عشر|عشره)$/.test(w)||w==="10");
       // «خمسة عشر» / «خمسة وعشر» / «مائة وخمسة عشر» = آحاد + عشرة
       if (any && isTen && hasU && !hasT && !digit && grp % 100 < 10) { grp += 10; hasT = true; j++; continue; }
       // «5 10» ورا بعض = ١٥
